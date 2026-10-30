@@ -1,0 +1,14 @@
+# Intermediate downloads from scripts/
+build/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

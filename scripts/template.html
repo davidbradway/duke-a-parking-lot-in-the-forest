@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Duke Parking Areas</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root { --bg:#fff; --fg:#1d2433; --muted:#5b6475; --line:#e3e6ec; --osm:#c2187a; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+          --bg:#161a22; --fg:#e6e9ef; --muted:#9aa3b2; --line:#2a303c; --osm:#f05bb5; } }
+  :root[data-theme="dark"] { --bg:#161a22; --fg:#e6e9ef; --muted:#9aa3b2; --line:#2a303c; --osm:#f05bb5; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg);
+               font:14px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .app { display:flex; height:100%; }
+  aside { width:300px; flex:none; display:flex; flex-direction:column; border-right:1px solid var(--line); }
+  header { padding:16px 16px 8px; }
+  h1 { font-size:18px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:12px; margin:0; }
+  .filters { display:flex; gap:12px; padding:8px 16px; flex-wrap:wrap; }
+  .filters label { display:flex; align-items:center; gap:6px; cursor:pointer; }
+  .dot { width:10px; height:10px; flex:none; }
+  .dot.osm { background:var(--osm); border-radius:2px; opacity:.6; }
+  .src { color:var(--muted); font-size:11px; padding:0 16px 8px; margin:0; }
+  #map { flex:1; }
+  .leaflet-popup-content b { display:block; }
+  @media (max-width:700px) {
+    .app { flex-direction:column; }
+    aside { width:auto; border-right:0; border-bottom:1px solid var(--line); }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <header>
+      <h1>Duke Parking Areas</h1>
+      <p class="sub"><span id="osmCount"></span> parking areas · Durham, NC</p>
+      <p class="sub">Total area: <b id="osmArea"></b></p>
+    </header>
+    <div class="filters">
+      <label><input type="checkbox" id="osmToggle" checked><span class="dot osm"></span>Duke-related OSM areas</label>
+    </div>
+    <p class="src">Areas: OpenStreetMap (ODbL), kept if Duke-owned per Durham County parcels, inside the OSM campus boundary, or operated by Duke.</p>
+  </aside>
+  <div id="map"></div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+const OSM = __OSM__;
+const css = getComputedStyle(document.documentElement);
+
+const map = L.map('map');
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+const OSM_LABELS = { parking: 'Type', access: 'Access', fee: 'Fee', capacity: 'Capacity',
+                     operator: 'Operator', surface: 'Surface' };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' })[c]);
+const osmLayer = L.geoJSON(OSM, {
+  style: { color: css.getPropertyValue('--osm').trim(), weight: 2, fillOpacity: 0.4 },
+  onEachFeature: (f, layer) => {
+    const p = f.properties;
+    const rows = Object.entries(OSM_LABELS).filter(([k]) => p[k])
+      .map(([k, label]) => `${label}: ${esc(p[k])}`).join('<br>');
+    const why = (p.duke_reasons || []).map(esc).join('<br>');
+    layer.bindPopup(`<b>${esc(p.name || 'Unnamed parking')}</b>${rows}` +
+      `<div style="margin-top:6px"><i>Why included:</i><br>${why}</div>` +
+      `<br><a href="https://www.openstreetmap.org/${p.osm_id}" target="_blank" rel="noopener">View on OSM</a>`);
+    if (p.name) layer.bindTooltip(esc(p.name), { sticky: true });
+  }
+}).addTo(map);
+document.getElementById('osmCount').textContent = OSM.features.length;
+map.fitBounds(osmLayer.getBounds(), { padding: [30, 30] });
+
+// Geodesic ring area in m² (spherical approximation, as in Leaflet.draw / turf)
+function ringArea(ring) {
+  const R = 6378137, rad = Math.PI / 180;
+  let a = 0;
+  for (let i = 0; i < ring.length - 1; i++) {
+    const [x1, y1] = ring[i], [x2, y2] = ring[i + 1];
+    a += (x2 - x1) * rad * (2 + Math.sin(y1 * rad) + Math.sin(y2 * rad));
+  }
+  return Math.abs(a * R * R / 2);
+}
+const polyArea = rings => ringArea(rings[0]) - rings.slice(1).reduce((s, r) => s + ringArea(r), 0);
+const totalM2 = OSM.features.reduce((s, f) => {
+  const g = f.geometry;
+  if (g.type === 'Polygon') return s + polyArea(g.coordinates);
+  if (g.type === 'MultiPolygon') return s + g.coordinates.reduce((t, p) => t + polyArea(p), 0);
+  return s;
+}, 0);
+document.getElementById('osmArea').textContent =
+  `${(totalM2 / 4046.8564224).toLocaleString(undefined, { maximumFractionDigits: 1 })} acres ` +
+  `(${(totalM2 / 10000).toLocaleString(undefined, { maximumFractionDigits: 1 })} ha)`;
+
+const osmToggle = document.getElementById('osmToggle');
+osmToggle.onchange = () => osmToggle.checked ? osmLayer.addTo(map) : map.removeLayer(osmLayer);
+</script>
+</body>
+</html>
