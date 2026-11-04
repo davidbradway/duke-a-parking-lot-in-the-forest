@@ -22,9 +22,11 @@ The ratios are computed in the page from the total area, so they update when the
 
 ## View it
 
-Open `parking_map.html` in a browser. All data is embedded in the page, so no server is needed; an internet connection is needed for Leaflet and the map tiles.
+**Live map: <https://davidbradway.github.io/duke-a-parking-lot-in-the-forest/>**
 
-The GitHub Actions workflow in `.github/workflows/pages.yml` publishes the map to GitHub Pages on every push to `main`. To turn it on, go to the repository's **Settings → Pages** and set **Source** to **GitHub Actions**.
+Or open `parking_map.html` in a browser. All data is embedded in the page, so no server is needed; an internet connection is needed for Leaflet and the map tiles.
+
+The GitHub Actions workflow in `.github/workflows/pages.yml` publishes the map to GitHub Pages on every push to `main`.
 
 ## Files
 
