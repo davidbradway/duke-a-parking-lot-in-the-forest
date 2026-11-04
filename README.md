@@ -10,6 +10,16 @@ The map shows 121 Duke-related parking areas from OpenStreetMap, with their tota
 
 Click an area to see its OSM tags and which of these tests it passed.
 
+The sidebar also notes that Duke Parking & Transportation manages almost 27,000 parking spaces ([IPI, 2018](https://www.masstransitmag.com/management/press-release/12415606/international-parking-institute-ipi-duke-university-parking-and-transportation-services-named-2018-parking-organization-of-the-year)), and compares the mapped total with three reference areas:
+
+| Reference | Area | Source |
+|---|---|---|
+| Vatican City | 121 acres | Commonly cited figure; older sources give 0.44 km² (about 109 acres) |
+| Disney World's Magic Kingdom | 107 acres | Commonly cited figure for the park itself |
+| Inside the Durham Downtown Loop | 62 acres | Measured from OSM street centerlines (Morgan, Great Jones, Ramseur and Roxboro streets); perimeter about 1.3 miles |
+
+The ratios are computed in the page from the total area, so they update when the map is rebuilt. The reference areas are set in `COMPARE` in `scripts/template.html`.
+
 ## View it
 
 Open `parking_map.html` in a browser. All data is embedded in the page, so no server is needed; an internet connection is needed for Leaflet and the map tiles.

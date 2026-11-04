@@ -22,6 +22,10 @@
   .filters label { display:flex; align-items:center; gap:6px; cursor:pointer; }
   .dot { width:10px; height:10px; flex:none; }
   .dot.osm { background:var(--osm); border-radius:2px; opacity:.6; }
+  .facts { padding:0 16px 8px; font-size:13px; }
+  .facts p { margin:0 0 6px; }
+  .facts ul { margin:0; padding-left:18px; }
+  .facts a { color:inherit; }
   .src { color:var(--muted); font-size:11px; padding:0 16px 8px; margin:0; }
   #map { flex:1; }
   .leaflet-popup-content b { display:block; }
@@ -39,6 +43,12 @@
       <p class="sub"><span id="osmCount"></span> parking areas · Durham, NC</p>
       <p class="sub">Total area: <b id="osmArea"></b></p>
     </header>
+    <div class="facts">
+      <p>Duke Parking &amp; Transportation manages almost 27,000 parking spaces
+        (<a href="https://www.masstransitmag.com/management/press-release/12415606/international-parking-institute-ipi-duke-university-parking-and-transportation-services-named-2018-parking-organization-of-the-year" target="_blank" rel="noopener">IPI, 2018</a>).</p>
+      <p>The mapped parking area is about the size of:</p>
+      <ul id="compare"></ul>
+    </div>
     <div class="filters">
       <label><input type="checkbox" id="osmToggle" checked><span class="dot osm"></span>Duke-related OSM areas</label>
     </div>
@@ -96,6 +106,17 @@ const totalM2 = OSM.features.reduce((s, f) => {
 document.getElementById('osmArea').textContent =
   `${(totalM2 / 4046.8564224).toLocaleString(undefined, { maximumFractionDigits: 1 })} acres ` +
   `(${(totalM2 / 10000).toLocaleString(undefined, { maximumFractionDigits: 1 })} ha)`;
+
+// Reference areas in acres
+const COMPARE = [
+  ['Vatican City', 121],
+  ["Disney World's Magic Kingdom", 107],
+  // Area inside the Downtown Loop centerlines (Morgan, Great Jones, Ramseur, Roxboro), measured from OSM
+  ['the area inside the Durham Downtown Loop', 62],
+];
+const totalAcres = totalM2 / 4046.8564224;
+document.getElementById('compare').innerHTML = COMPARE.map(([name, acres]) =>
+  `<li>${(totalAcres / acres).toFixed(1)}× ${esc(name)} (${acres} acres)</li>`).join('');
 
 const osmToggle = document.getElementById('osmToggle');
 osmToggle.onchange = () => osmToggle.checked ? osmLayer.addTo(map) : map.removeLayer(osmLayer);
