@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Duke Parking Areas</title>
+<title>Duke: a Parking Lot in the Forest</title>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
   :root { --bg:#fff; --fg:#1d2433; --muted:#5b6475; --line:#e3e6ec; --osm:#c2187a; }
@@ -39,7 +39,7 @@
 <div class="app">
   <aside>
     <header>
-      <h1>Duke Parking Areas</h1>
+      <h1>Duke: a Parking Lot in the Forest</h1>
       <p class="sub"><span id="osmCount"></span> parking areas · Durham, NC</p>
       <p class="sub">Total area: <b id="osmArea"></b></p>
     </header>
@@ -62,7 +62,7 @@ const OSM = {"type": "FeatureCollection", "features": [{"type": "Feature", "prop
 const css = getComputedStyle(document.documentElement);
 
 const map = L.map('map');
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
   maxZoom: 19,
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);

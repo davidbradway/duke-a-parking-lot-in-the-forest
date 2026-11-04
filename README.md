@@ -1,4 +1,4 @@
-# A Parking Lot in the Forest
+# Duke: a Parking Lot in the Forest
 
 An interactive [Leaflet](https://leafletjs.com/) map of parking at Duke University in Durham, NC, on OpenStreetMap tiles.
 
