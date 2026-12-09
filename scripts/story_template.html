@@ -67,8 +67,11 @@
   /* ---------- Parallax stat band (asphalt with parking stripes) ---------- */
   .band { position:relative; overflow:hidden; color:#fff; padding:16vh 24px; }
   .band-bg { position:absolute; left:0; right:0; top:-30%; height:160%; will-change:transform;
+             /* One back-to-back row: a center divider with stall lines crossing it,
+                each stall 180px deep on either side, open ends facing the aisles. */
              background:
-               repeating-linear-gradient(90deg, transparent 0 118px, rgba(242,242,238,.55) 118px 124px),
+               linear-gradient(rgba(242,242,238,.6), rgba(242,242,238,.6)) center / 100% 6px no-repeat,
+               repeating-linear-gradient(90deg, rgba(242,242,238,.6) 0 6px, transparent 6px 96px) calc(50% - 3px) 50% / 96px 360px repeat-x,
                linear-gradient(var(--asphalt), #1d2026); }
   .band::before { content:""; position:absolute; inset:0; background:radial-gradient(ellipse at center, rgba(0,0,0,.25), rgba(0,0,0,.65)); z-index:1; }
   .stats { position:relative; z-index:2; display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));
@@ -170,7 +173,7 @@
   <div class="layer l-far"  data-speed="0.25"><svg id="treesFar"  viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   <div class="layer l-mid"  data-speed="0.45"><svg id="treesMid"  viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"></svg></div>
   <div class="layer l-near" data-speed="0.7"><svg id="treesNear" viewBox="0 0 1600 400" preserveAspectRatio="none" aria-hidden="true"></svg></div>
-  <div class="layer l-lot"  data-speed="-0.55"><svg id="lotSvg" viewBox="0 0 1600 700" preserveAspectRatio="none" aria-hidden="true"></svg></div>
+  <div class="layer l-lot"  data-speed="-0.55"><svg id="lotSvg" aria-hidden="true"></svg></div>
   <div class="hero-text" id="heroText">
     <span class="kicker">Durham, North Carolina</span>
     <h1>A Parking Lot<br>in the Forest</h1>
@@ -236,7 +239,7 @@
   <div class="narrow">
     <span class="kicker reveal" style="color:#9fd3b0">What comes next</span>
     <h2 class="reveal">Less asphalt.<br>More ways to get here.</h2>
-    <p class="intro reveal">Every parking space is land that could be forest, housing, labs or green space, and every car trip adds traffic and emissions. Most people drive to campus because it is the easiest option they have. We can change that.</p>
+    <p class="intro reveal">Most people drive to campus because alternatives are limited. We can change that.</p>
     <ul class="asks">
       <li class="ask reveal"><span class="icon" aria-hidden="true">🚌</span><h3>Frequent, reliable transit</h3><p>Support GoDurham's fare-free service, provide GoPasses for GoTriangle, make improvements to support the planned BRT route, and enhance bus stops for all transit users.</p></li>
       <li class="ask reveal"><span class="icon" aria-hidden="true">🚲</span><h3>Safe bike &amp; walk routes</h3><p>Build connected, protected bike paths and sidewalks through campus and from nearby neighborhoods, and add secure e-bike parking.</p></li>
@@ -311,16 +314,44 @@ treeline('treesFar',  { seed: 11, count: 70, minH: 120, maxH: 220, color: '#9dbd
 treeline('treesMid',  { seed: 29, count: 46, minH: 170, maxH: 300, color: '#5d8a6c' });
 treeline('treesNear', { seed: 47, count: 30, minH: 230, maxH: 380, color: '#2d5240' });
 treeline('treesCta',  { seed: 83, count: 40, minH: 180, maxH: 360, color: '#0d1f15' });
-(function lot() {
+/* Parking lot seen from above, drawn in real pixels so stalls never stretch.
+   Each double row = two rows of stalls parked nose-to-nose: stall lines run
+   straight across a shared center divider (a "+" at every crossing), and the
+   open ends face the drive aisles above and below. */
+function drawLot() {
   const svg = document.getElementById('lotSvg');
-  let out = '<rect width="1600" height="700" fill="#2b2f36"/><rect width="1600" height="10" fill="#1d2026"/>';
-  for (const row of [90, 380]) {
-    for (let x = 20; x < 1600; x += 80) out += `<rect x="${x}" y="${row}" width="6" height="170" fill="#f2f2ee" opacity=".9"/>`;
-    out += `<rect x="0" y="${row + 170}" width="1600" height="6" fill="#f2f2ee" opacity=".9"/>`;
+  const { width: W, height: H } = svg.getBoundingClientRect();
+  if (!W || !H) return;
+  const r = rng(7);
+  const S = 5, SW = 72, D = 140, AISLE = 104;           // stripe, stall width, stall depth, aisle (px)
+  const line = '#f2f2ee', cars = ['#9aa0a8', '#d4d6d9', '#5b6470', '#3a3d43', '#7a2e2e', '#2f4a6b', '#e3dfd3', '#55705c'];
+  const x0 = ((W / 2) % SW) - SW;                         // center the stall grid on the page
+  let out = `<rect width="100%" height="100%" fill="#2b2f36"/><rect width="100%" height="12" fill="#1d2026"/>`;
+  const car = (cx, top, len, noseDown) => {
+    const w = SW * 0.62, x = cx - w / 2, c = cars[Math.floor(r() * cars.length)];
+    const ws = noseDown ? top + len * 0.56 : top + len * 0.26;   // windshield sits toward the nose
+    const rw = noseDown ? top + len * 0.14 : top + len * 0.74;   // rear window toward the tail
+    return `<g><rect x="${x + 2}" y="${top + 3}" width="${w}" height="${len}" rx="11" fill="#000" opacity=".25"/>` +
+           `<rect x="${x}" y="${top}" width="${w}" height="${len}" rx="11" fill="${c}"/>` +
+           `<rect x="${x + 5}" y="${ws}" width="${w - 10}" height="${len * 0.18}" rx="5" fill="#1b2230" opacity=".8"/>` +
+           `<rect x="${x + 6}" y="${rw}" width="${w - 12}" height="${len * 0.12}" rx="4" fill="#1b2230" opacity=".7"/></g>`;
+  };
+  for (let y = AISLE; y < H; y += 2 * D + AISLE) {
+    const mid = y + D;
+    out += `<rect x="0" y="${mid - S / 2}" width="100%" height="${S}" fill="${line}" opacity=".9"/>`;
+    for (let x = x0; x < W + 3 * SW; x += SW) {
+      out += `<rect x="${x - S / 2}" y="${y}" width="${S}" height="${2 * D}" fill="${line}" opacity=".9"/>`;
+      const len = D * 0.74, cx = x + SW / 2;
+      if (r() < 0.55) out += car(cx, mid - S - 6 - len, len, true);   // upper row, nose toward divider
+      if (r() < 0.55) out += car(cx, mid + S + 6, len, false);        // lower row, nose toward divider
+    }
   }
-  out += '<rect x="0" y="300" width="1600" height="5" fill="#e8c547"/><rect x="0" y="312" width="1600" height="5" fill="#e8c547"/>';
   svg.innerHTML = out;
-})();
+}
+drawLot();
+let lotTimer;
+new ResizeObserver(() => { clearTimeout(lotTimer); lotTimer = setTimeout(drawLot, 100); })
+  .observe(document.getElementById('lotSvg'));
 
 /* ---------- Parallax + progress (one rAF loop) ---------- */
 const layers = [...document.querySelectorAll('[data-speed]')];
