@@ -1,6 +1,8 @@
 # Duke: a Parking Lot in the Forest
 
-An interactive [Leaflet](https://leafletjs.com/) map of parking at Duke University in Durham, NC, on OpenStreetMap tiles.
+An interactive [Leaflet](https://leafletjs.com/) map of parking at Duke University in Durham, NC, on OpenStreetMap tiles, and a scrolling story page built around it.
+
+The story page (`index.html`) works like a story map: a parallax forest-to-parking-lot opening, an introduction with key figures, a multiple-choice question comparing Duke's parking area with Vatican City, the Magic Kingdom and the Durham Downtown Loop (answer: all of the above), the full-width map, and a call for less car dependence and better ways to commute to campus. It honors `prefers-reduced-motion` and `prefers-color-scheme`.
 
 The map shows 121 Duke-related parking areas from OpenStreetMap, with their total area in the sidebar. An area is included if at least one of these is true:
 
@@ -18,21 +20,23 @@ The sidebar also notes that Duke Parking & Transportation manages almost 27,000 
 | Disney World's Magic Kingdom | 107 acres | Commonly cited figure for the park itself |
 | Inside the Durham Downtown Loop | 62 acres | Measured from OSM street centerlines (Morgan, Great Jones, Ramseur and Roxboro streets); perimeter about 1.3 miles |
 
-The ratios are computed in the page from the total area, so they update when the map is rebuilt. The reference areas are set in `COMPARE` in `scripts/template.html`.
+The ratios are computed in the page from the total area, so they update when the map is rebuilt. The reference areas are set in `COMPARE` in `scripts/template.html` and in `REF` in `scripts/story_template.html`.
 
 ## View it
 
-**Live map: <https://davidbradway.github.io/duke-a-parking-lot-in-the-forest/>**
+**Live story: <https://davidbradway.github.io/duke-a-parking-lot-in-the-forest/>**
+(standalone map: <https://davidbradway.github.io/duke-a-parking-lot-in-the-forest/parking_map.html>)
 
-Or open `parking_map.html` in a browser. All data is embedded in the page, so no server is needed; an internet connection is needed for Leaflet and the map tiles.
+Or open `index.html` or `parking_map.html` in a browser. All data is embedded in the pages, so no server is needed; an internet connection is needed for Leaflet and the map tiles.
 
-The GitHub Actions workflow in `.github/workflows/pages.yml` publishes the map to GitHub Pages on every push to `main`.
+The GitHub Actions workflow in `.github/workflows/pages.yml` publishes both pages to GitHub Pages on every push to `main`.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `parking_map.html` | The map, with the parking areas embedded |
+| `index.html` | The scrolling story page, with the parking areas embedded |
+| `parking_map.html` | The standalone map, with the parking areas embedded |
 | `OSM_Parking_Duke.geojson` | The 121 Duke-related OSM parking areas, with their OSM tags and a `duke_reasons` list |
 | `scripts/` | Scripts that rebuild both files above |
 
@@ -45,7 +49,7 @@ python scripts/osm_fetch.py      # OSM API                  -> build/osm_parking
 python scripts/fetch_parcels.py  # Durham County parcels    -> build/duke_parcels.geojson
 python scripts/fetch_campus.py   # Nominatim                -> build/duke_campus.geojson
 python scripts/filter_duke.py    # build/*.geojson          -> OSM_Parking_Duke.geojson
-python scripts/build_map.py      # scripts/template.html    -> parking_map.html
+python scripts/build_map.py      # scripts/*template.html   -> parking_map.html, index.html
 ```
 
 `build/` holds intermediate downloads and is not committed. Running the downloads again pulls current data, so the results may differ from the committed files.

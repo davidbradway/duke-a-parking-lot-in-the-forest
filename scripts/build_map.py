@@ -1,8 +1,14 @@
-"""Embed OSM_Parking_Duke.geojson into scripts/template.html -> parking_map.html."""
+"""Embed OSM_Parking_Duke.geojson into the page templates.
+
+scripts/template.html       -> parking_map.html  (standalone map)
+scripts/story_template.html -> index.html        (scrolling story page)
+"""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-t = (ROOT / 'scripts/template.html').read_text(encoding='utf-8')
-t = t.replace('__OSM__', (ROOT / 'OSM_Parking_Duke.geojson').read_text(encoding='utf-8'))
-(ROOT / 'parking_map.html').write_text(t, encoding='utf-8')
-print("wrote parking_map.html")
+osm = (ROOT / 'OSM_Parking_Duke.geojson').read_text(encoding='utf-8')
+for src, dst in [('scripts/template.html', 'parking_map.html'),
+                 ('scripts/story_template.html', 'index.html')]:
+    t = (ROOT / src).read_text(encoding='utf-8').replace('__OSM__', osm)
+    (ROOT / dst).write_text(t, encoding='utf-8')
+    print(f"wrote {dst}")
